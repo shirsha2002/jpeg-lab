@@ -1,0 +1,3 @@
+model,n,different_top1,max_abs_confidence_error,mean_abs_confidence_error
+resnet,680,0,4.3213e-06,5.701e-07
+deit,680,0,1.8477e-06,3.853e-07

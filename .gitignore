@@ -1,0 +1,12 @@
+cache/
+work/
+.venv/
+reproduction/
+__pycache__/
+*.pyc
+*.tmp
+.DS_Store
+
+report/pixel_replay.csv
+~$*
+.env

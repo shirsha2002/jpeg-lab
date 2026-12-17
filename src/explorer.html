@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Shirsha Mitra"><meta name="description" content="Explore 68,000 predictions from ResNet-18 and DeiT-Tiny on 1,000 images. A paired JPEG recompression study by Shirsha Mitra."><title>JPEG Lab · Shirsha Mitra · Repeated JPEG compression and image classification</title><link rel="icon" href="data:,">
+<style>
+:root{--ink:#172321;--muted:#51615d;--paper:#f5f5ee;--hair:#d4d8cf;--a:#1162bf;--b:#bb4916;--lime:#d4f678}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.55 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+header,footer{background:var(--ink);color:white}
+.wrap{width:min(1160px,91%);margin:auto}
+nav,.row,footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+nav{padding:17px 0}
+.logo{font:700 20px/1 "Segoe UI",sans-serif;letter-spacing:-.5px}
+.logo i{display:inline-block;height:19px;width:19px;background:repeating-linear-gradient(90deg,var(--lime) 0 4px,transparent 4px 6px);vertical-align:-2px;margin-right:9px}
+nav a{color:white;font-size:14px;text-decoration:none;margin-left:18px}
+a:hover{text-decoration:underline}
+h1,h2,h3,p{margin:0}
+h1,h2{letter-spacing:-.045em;line-height:1.08;font-weight:650}
+h1{font-size:clamp(34px,4.3vw,60px);max-width:850px}
+h2{font-size:clamp(26px,3vw,40px);margin:6px 0 12px}
+h3{font-size:18px;letter-spacing:-.02em}
+p{color:var(--muted);max-width:810px}
+.eyebrow,small,dt,.mono{font:600 12px/1.5 Consolas,monospace;letter-spacing:.07em;text-transform:uppercase}
+.hero{padding:42px 0 30px}
+.hero p{margin-top:15px;font-size:18px}
+.eyebrow{color:var(--muted);margin-bottom:12px}
+.panel{padding:24px 28px;background:white;border:1px solid var(--hair);border-radius:15px}
+.controls,.buttons,.legend{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,.upload{font:600 14px "Segoe UI",sans-serif;cursor:pointer;color:var(--ink);padding:9px 15px;background:white;border:1px solid #c5cdc4;border-radius:7px}
+button:hover,select:hover,.upload:hover{border-color:var(--ink)}
+button[aria-pressed=true],.upload{background:var(--ink);color:white;border-color:var(--ink)}
+select{max-width:100%}
+label{font-size:14px;font-weight:600}
+.legend{font-size:14px;font-weight:600;gap:22px}
+.blue{color:var(--a)}.rust{color:var(--b)}
+.legend span:before{content:"";background:currentColor;display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+.legend .rust:before{border-radius:0}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);padding:20px 0 10px;gap:12px}
+.metrics>div{border-top:1px solid var(--hair);padding-top:14px}
+strong.num{font-size:clamp(22px,3vw,40px);line-height:1.4;letter-spacing:-.03em;display:block}
+.hint,small{font-size:13px;color:var(--muted)}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:300px;overflow:visible}
+.chart text{font-family:"Segoe UI",Arial,sans-serif;fill:var(--muted);font-size:13px}
+.chart .value{font-size:14px;font-weight:700}
+hr{border:0;border-top:1px solid var(--hair);margin:24px 0}
+section{padding:46px 0 0}
+section>p{margin-bottom:20px}
+table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap;font-size:15px}
+th,td{padding:12px 10px;border-bottom:1px solid var(--hair)}
+th{font-size:13px;color:var(--muted)}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+.scroller{overflow:auto}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:20px 0}
+figure{margin:0;min-width:0}
+.shots img{display:block;width:100%;max-width:400px;aspect-ratio:1;margin:auto;object-fit:contain}
+.photo{background:#e9ebe5;padding:12px;border-radius:8px}
+figcaption{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;font-weight:600}
+.pred{display:grid;grid-template-columns:105px 1fr auto;align-items:center;gap:6px;padding:10px 0;font-size:15px;border-bottom:1px solid var(--hair)}
+.pred b{font-weight:600}.pred em{font-style:normal;font-size:13px;color:var(--muted)}
+.note{background:#e7efdc;padding:16px 20px;border-radius:9px;margin:16px 0 0;color:#283b29;max-width:none}
+details{margin:28px 0 44px;padding:18px 0;border-block:1px solid var(--hair)}
+summary{cursor:pointer;font-weight:650}details p{margin:14px 0;max-width:900px}
+footer .wrap{padding:24px 0;font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:700px){.panel{padding:16px}.hero{padding:28px 0 20px}.hero p{font-size:16px}.metrics{grid-template-columns:1fr 1fr}.metrics>div:last-child{grid-column:1/-1}.shots{gap:10px}.pred{grid-template-columns:1fr;font-size:14px}.photo{padding:0}figcaption{align-items:start;flex-direction:column;font-size:14px}button,select{padding:8px 10px}nav a{margin-left:8px}nav{gap:8px}.chart text{font-size:11px}.chart .value{font-size:11px}.row{gap:10px}}
+</style></head><body>
+<header><nav class="wrap"><div class="logo"><i></i>JPEG Lab</div><div><a href="#results">Results</a><a href="#samples">Image lab</a><a href="#controls">Controls</a><a href="https://github.com/shirsha2002/jpeg-lab">GitHub</a></div></nav></header>
+<main class="wrap">
+<div class="hero"><div class="eyebrow">Shirsha Mitra &nbsp; / &nbsp; Computer vision &nbsp; / &nbsp; Sichuan University</div>
+<h1>What changes when you save a JPEG 20 times?</h1>
+<p>Compare a convolutional network and a vision transformer on the same 1,000 images. Separate the first save from the next nineteen.</p></div>
+<div class="panel" id="results">
+<div class="row"><div class="controls"><label for="group">Sample</label><select id="group"><option value="All">All 1,000 images</option><option value="imagenette">Imagenette · 500</option><option value="imagewoof">Imagewoof · 500</option></select></div>
+<div class="controls"><label>JPEG quality</label><div class="buttons" id="quality"></div></div></div>
+<div class="metrics" id="metrics" aria-live="polite"></div>
+<hr><div class="row"><select id="measure" aria-label="Chart metric"><option value="top1_pct">Top-1 accuracy (%)</option><option value="top5_pct">Top-5 accuracy (%)</option><option value="flip_base_pct">Changed label vs. reference (%)</option><option value="mean_p_true_pct">Mean probability of true label (%)</option></select><div class="legend"><span class="blue">ResNet-18 · CNN</span><span class="rust">DeiT-Tiny · ViT</span></div></div>
+<div id="chart" class="chart"></div>
+<p class="hint">Each point is a measured checkpoint. The reference crop has zero additional saves. The gaps between checkpoints vary. Accuracy changes use percentage points (pp).</p>
+<div class="scroller"><table id="table"></table></div>
+</div>
+<section id="samples"><div class="eyebrow">01 &nbsp; / &nbsp; Image lab</div>
+<h2>See what each model predicts</h2>
+<p>Choose an example and change the save count. The quality selection above applies here too. The percentages show each model’s confidence in its top prediction.</p>
+<div class="panel"><div class="row"><div class="controls"><label for="example">Image</label><select id="example"></select>
+<button id="upload" class="upload" hidden>Try a photo</button><input id="file" type="file" hidden accept="image/jpeg,image/png,image/webp"></div>
+<div id="status" class="hint" role="status"></div></div>
+<div class="row" style="margin-top:18px"><div class="controls"><label for="sampleQ">Quality</label><select id="sampleQ"></select></div><div class="controls"><label>Saves</label><div class="buttons" id="passes"></div></div></div>
+<div id="shots" class="shots"></div>
+<div id="story" class="note"></div>
+<p class="hint" style="margin-top:14px">These examples illustrate specific prediction changes and stable cases. The charts use every test image. The desktop demo also supports local photos. Personal photos never enter the study.</p></div></section>
+<section id="controls"><div class="eyebrow">02 &nbsp; / &nbsp; Paired comparisons</div>
+<h2>First save or repeated saves?</h2>
+<p>Accuracy change in percentage points across all 1,000 images. A negative value means fewer correct classifications. Brackets show a 95% paired bootstrap interval.</p>
+<div class="panel"><div class="row"><h3>Top-1 accuracy change</h3><select id="contrast" aria-label="Quality for paired comparisons"><option value="average">Five qualities averaged</option></select></div>
+<div class="scroller"><table id="paired"></table></div>
+<p class="hint" style="margin-top:12px">The last column subtracts the CNN’s change from the transformer’s change. An interval spanning zero leaves the direction uncertain.</p>
+<hr><h3>Same final quality, different save histories</h3><p style="margin:8px 0">All 1,000 images after 20 saves ending at Q50. The full-color setting keeps more color detail per pixel. Alternating quality switches from Q90 to Q50 ten times.</p>
+<div class="scroller"><table id="ablation"></table></div></div></section>
+<details><summary>How to interpret this experiment</summary>
+<p>We used 50 original ImageNet validation IDs from each of 20 classes in fast.ai’s Imagenette and Imagewoof archives. The files already contain JPEG compression. Each was decoded, resized to a 256-pixel short edge and center-cropped to 224 × 224 once. Both frozen models choose among 1,000 labels.</p>
+<p>Every save uses the previous decoded image without changing dimensions or shifting the block grid. Fixed-quality runs use 4:2:0 chroma subsampling. PSNR measures the pixel difference from the reference in decibels. Higher values mean a closer match. Top-1 requires the first choice to match the label. Top-5 accepts any of the first five choices.</p>
+<p>Each bootstrap draw resamples images within class and keeps all predictions for the same image together. The comparison covers these two trained checkpoints and 20 selected classes. Architecture, training and model size differ, so results cannot establish a universal winner.</p>
+</details></main><footer><div class="wrap"><span>Shirsha Mitra &nbsp; · &nbsp; Software Engineering</span><span>New Software Technology &nbsp; / &nbsp; Instructor Hu Dasha</span></div></footer>
+<script>
+const D=/*PAYLOAD*/;
+const $=id=>document.getElementById(id)
+const names=['ResNet-18','DeiT-Tiny'],keys=['resnet','deit'],colors=['#1162bf','#bb4916']
+let q=10,pass=20
+const pct=n=>Number(n).toFixed(1)+'%'
+const signed=(n,d=1)=>(n>0?'+':'')+Number(n).toFixed(d)
+const stat=(m,c,g=$('group').value)=>D.stats.find(r=>r.group===g&&r.model===m&&r.condition===c)
+const rows=(head,body)=>'<thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+body.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody>'
+function toggles(id,values,selected,fn){
+ const box=$(id)
+ if(!box.children.length) values.forEach(n=>{
+   const b=document.createElement('button');b.textContent=n;b.onclick=()=>fn(n);box.append(b)
+ })
+ Array.from(box.children).forEach((b,i)=>b.setAttribute('aria-pressed',values[i]===selected))
+}
+function draw(){
+ const metric=$('measure').value
+ const conditions=['base',...D.passes.map(p=>'q'+q+'_'+p)]
+ const s=keys.map(key=>conditions.map(c=>stat(key,c)))
+ const data=s.map(arr=>arr.map(r=>Number(r[metric])))
+ const w=$('chart').clientWidth,h=300,left=52,right=23,top=24,bot=245
+ const all=data.flat()
+ const lo=Math.max(0,Math.floor((Math.min(...all)-2)/5)*5)
+ const hi=Math.min(100,Math.max(lo+10,Math.ceil((Math.max(...all)+2)/5)*5))
+ const x=i=>left+(w-left-right)*i/5
+ const y=v=>bot-(v-lo)*(bot-top)/(hi-lo)
+ let plot=''
+ const steps=(hi-lo)%4===0?4:5
+ for(let i=0;i<=steps;i++){
+  const v=lo+i*(hi-lo)/steps
+  plot+=`<path stroke="#e0e6df" d="M${left} ${y(v)} H${w-right}"/><text text-anchor="end" x="${left-7}" y="${y(v)+4}">${+v.toFixed(2)}</text>`
+ }
+ const ticks=w<570?['Ref','1','2','5','10','20']:['Reference','1 save','2 saves','5 saves','10 saves','20 saves']
+ ticks.forEach((t,i)=>plot+=`<text x="${x(i)}" y="278" text-anchor="middle">${t}</text>`)
+ data.forEach((series,k)=>{
+   const color=colors[k]
+   plot+=`<polyline fill="none" stroke="${color}" stroke-width="3" ${k?'stroke-dasharray="7 4"':''} points="${series.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`
+   series.forEach((v,i)=>{
+    const z=y(v), side=v>data[1-k][i]||v===data[1-k][i]&&k===0?-12:21
+    const shape=k?`rect x="${x(i)-5}" y="${z-5}" width="10" height="10"`:`circle cx="${x(i)}" cy="${z}" r="5.5"`
+    plot+=`<g><title>${names[k]} · ${ticks[i]} · ${pct(v)}</title><${shape} fill="${color}" stroke="white" stroke-width="1.5"/><text text-anchor="middle" class="value" x="${x(i)}" y="${z+side}" style="fill:${color}">${v.toFixed(1)}</text></g>`
+   })
+ })
+ $('chart').innerHTML=`<svg role="img" aria-label="${$('measure').selectedOptions[0].text} by save count. Values in the table below." viewBox="0 0 ${w} ${h}">${plot}</svg>`
+ $('metrics').innerHTML=s.map((series,i)=>`<div><small>${names[i]} · 20 saves</small><strong class="num ${i?'rust':'blue'}">${pct(series[5].top1_pct)}</strong><p class="hint">Top-1 accuracy · ${signed(series[5].delta_first_pp)} pp since save 1</p></div>`).join('')+`<div><small>Image quality · 20 saves</small><strong class="num">${Number(s[0][5].mean_psnr_db).toFixed(1)} dB</strong><p class="hint">Mean PSNR vs. reference · Q${q}</p></div>`
+ $('table').innerHTML=rows(['Checkpoint','Reference',...D.passes.map(p=>'×'+p)],[...data.map((a,i)=>[names[i],...a.map(pct)]),['Mean PSNR (dB)',...s[0].map(r=>r.mean_psnr_db?Number(r.mean_psnr_db).toFixed(2):'—')]])
+}
+function paired(){
+ const prefix=$('contrast').value
+ const fmt=(c,m)=>{
+   const r=D.ci.find(i=>i.contrast===prefix+'_'+c&&i.model===m)
+   return signed(r.estimate,2)+' ['+signed(r.low95,2)+', '+signed(r.high95,2)+']'
+ }
+ $('paired').innerHTML=rows(['Comparison','ResNet-18','DeiT-Tiny','Difference'],[['Reference → 1','base_to_first'],['1 → 20','first_to_last'],['Reference → 20','base_to_last']].map(([label,c])=>[label,...[...keys,'deit_minus_resnet'].map(k=>fmt(c,k))]))
+ $('ablation').innerHTML=rows(['Save history','ResNet-18 top-1','DeiT-Tiny top-1','Mean PSNR'],[['Fixed Q50 · 4:2:0','q50_20'],['Full color · 4:4:4','full_20'],['Alternating · 4:2:0','mixed_20']].map(([label,c])=>[label,...keys.map(k=>pct(stat(k,c,'All').top1_pct)),Number(stat('resnet',c,'All').mean_psnr_db).toFixed(2)+' dB']))
+}
+function photo(){
+ const e=D.examples[+$('example').value]
+ const before=e.values.base, after=e.values['q'+q+'_'+pass]
+ toggles('passes',D.passes,pass,n=>{pass=n;photo()})
+ $('shots').innerHTML=[before,after].map((r,i)=>`<figure><div class="photo"><img alt="${i?'Recompressed':'Reference'} ${e.name}" src="${r.img}"></div>
+ <figcaption>${i?'Q'+q+' · '+pass+(pass===1?' save':' saves'):'Reference'} <span class="hint">${i?(r.psnr?Number(r.psnr).toFixed(2)+' dB':'Identical pixels'):'224 × 224'}</span></figcaption>
+ ${keys.map((k,j)=>`<div class="pred"><b class="${j?'rust':'blue'}">${names[j]}</b><span>${r[k][0]}</span><em>${pct(r[k][1]*100)}</em></div>`).join('')}</figure>`).join('')
+ $('story').textContent=keys.map((k,i)=>names[i]+(before[k][0]===after[k][0]?' kept the same prediction.':' changed from '+before[k][0]+' to '+after[k][0]+'.')).join(' ')
+ $('status').textContent=e.id
+}
+function update(n){
+ q=n
+ $('sampleQ').value=q
+ toggles('quality',D.qualities,q,update)
+ draw()
+ photo()
+}
+D.qualities.forEach(n=>{$('sampleQ').add(new Option('Q'+n,n));$('contrast').add(new Option('Q'+n,'q'+n))})
+D.examples.forEach((e,i)=>$('example').add(new Option('Label · '+e.name,i)))
+$('example').onchange=photo
+$('sampleQ').onchange=()=>update(+$('sampleQ').value)
+$('group').onchange=draw
+$('measure').onchange=draw
+$('contrast').onchange=paired
+window.addEventListener('resize',draw)
+$('upload').hidden=location.hostname!=='127.0.0.1'
+$('upload').onclick=()=>$('file').click()
+$('file').onchange=async()=>{
+ const file=$('file').files[0]
+ if(!file)return
+ $('file').value=''
+ $('upload').disabled=true
+ $('status').textContent='Running both models locally…'
+ try{
+  if(file.size>12000000)throw Error()
+  const response=await fetch('/predict',{method:'POST',body:file})
+  if(!response.ok)throw Error()
+  const result=await response.json()
+  if(D.examples.at(-1).name==='Your photo'){D.examples.pop();$('example').remove($('example').length-1)}
+  const idx=D.examples.push(result)-1
+  $('example').add(new Option('Your photo',idx))
+  $('example').value=idx
+  photo()
+ }catch{
+  $('status').textContent='Check the demo is running. Use a JPEG, PNG or WebP up to 12 MB and 25 MP.'
+ }finally{$('upload').disabled=false}
+}
+update(q)
+paired()
+</script></body></html>

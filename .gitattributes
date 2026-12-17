@@ -1,0 +1,7 @@
+* -text
+*.png binary
+*.pdf binary
+*.docx binary
+Explore.html linguist-generated=true
+samples/* linguist-generated=true
+index.html linguist-generated=true
